@@ -144,6 +144,8 @@ button{cursor:pointer}
 .cal-day{border:0;min-height:38px;border-radius:10px;background:#eef2ef;color:var(--text);font-size:12px}
 .cal-day.done{background:var(--green);color:#fff;font-weight:800}
 .cal-day.today{outline:2px solid var(--green)}
+.top-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+.long-form-link{text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;min-height:40px}
 </style>
 <link rel="stylesheet" href="./mastery.css?v=dark3">
 <script src="./mastery-core.js?v=1"></script>
@@ -215,7 +217,7 @@ function shell(content, active="home", action=""){
   return `<div class="app-shell">
     <div class="topbar"><div class="toprow">
       <div class="brand"><div class="logo">题</div><span>理解型刷题 <small style="font-size:12px;color:#7b8780;font-weight:600">Web v1.7.0</small></span></div>
-      ${action}
+      <div class="top-actions"><a class="top-action long-form-link" href="./long-form/">大题</a>${action}</div>
     </div></div>
     <main class="content">${content}</main>${nav(active)}
   </div>`;
