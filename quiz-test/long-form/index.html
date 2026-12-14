@@ -3,57 +3,75 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17231c" media="(prefers-color-scheme: dark)">
 <title>大题 · 电子技术题库</title>
-<link rel="stylesheet" href="./study.css?v=review1">
+<link rel="stylesheet" href="./study.css?v=chapters1">
 <script src="./bank.js" defer></script>
-<script src="./study.js?v=review1" defer></script>
+<script src="./study.js?v=chapters1" defer></script>
 </head>
 <body>
-<header class="top"><div class="shell"><a href="../">← 电子技术题库</a><strong>大题</strong></div></header>
+<header class="top">
+  <div class="shell">
+    <div class="brand"><span class="brand-icon" aria-hidden="true">题</span><strong>电子技术大题</strong></div>
+    <a class="return-link" href="../">返回题库</a>
+  </div>
+</header>
 <main class="shell">
-  <section class="intro">
-    <h1>电子技术大题</h1>
-    <p id="summary">正在载入题库</p>
-  </section>
   <p id="storage-warning" role="status" hidden>浏览器无法保存进度。本次打开期间仍可继续练习。</p>
-  <section class="card controls" aria-label="选择章节和学习方式">
-    <div class="question-head"><label for="chapter">章节</label><span id="chapter-progress"></span></div>
-    <select id="chapter"></select>
-    <div class="modes" role="group" aria-label="学习方式">
-      <button type="button" data-mode="browse">刷题</button>
-      <button type="button" data-mode="review">复习</button>
-      <button type="button" data-mode="practice">练习</button>
+  <section id="catalog">
+    <div class="catalog-heading">
+      <h1 tabindex="-1" id="catalog-title">章节题库</h1>
+      <p id="summary">正在载入题库</p>
     </div>
-    <p id="mode-description"></p>
-    <div class="queue">
-      <label for="question">题号</label>
-      <select id="question"></select>
-      <button id="shuffle" type="button" hidden>随机出题</button>
-    </div>
+    <div id="chapters"></div>
   </section>
-  <article class="card problem" id="problem">
-    <div class="question-head"><h2 id="question-title" tabindex="-1"></h2><span id="position"></span></div>
-    <div id="parts"></div>
-    <p id="source-note" hidden></p>
-    <p id="review-status" hidden></p>
-    <section id="draft-area" hidden>
-      <label for="draft">演算与笔记</label>
-      <textarea id="draft" rows="5" placeholder="写下解题步骤或待复习的知识点"></textarea>
+  <div id="study" hidden>
+    <section class="card controls" aria-label="本章选题">
+      <div class="question-head"><h1 id="chapter-title" tabindex="-1"></h1><span id="chapter-progress"></span></div>
+      <div class="modes" role="group" aria-label="学习方式">
+        <button type="button" data-mode="browse">刷题</button>
+        <button type="button" data-mode="review">复习</button>
+        <button type="button" data-mode="practice">练习</button>
+      </div>
+      <div class="question-head picker-heading">
+        <h2 id="picker-title">本章选题</h2>
+        <button id="shuffle" type="button" hidden>随机出题</button>
+      </div>
+      <div id="question-grid" aria-labelledby="picker-title"></div>
+      <p id="mode-description"></p>
     </section>
-    <div class="ratings" role="group" aria-label="自评">
-      <button type="button" data-rating="manual">待复习</button>
-      <button type="button" data-rating="wrong">答错</button>
-      <button type="button" data-rating="correct">答对</button>
-      <button type="button" data-rating="" hidden>清除手动标记</button>
-    </div>
-  </article>
-  <p id="empty" class="card" hidden></p>
-  <nav class="pager" aria-label="题目翻页">
-    <button id="previous" type="button">上一题</button>
-    <span id="feedback" role="status"></span>
-    <button id="next" type="button">下一题</button>
-  </nav>
+    <article class="card problem" id="problem">
+      <div class="question-head"><h2 id="question-title" tabindex="-1"></h2><span id="position"></span></div>
+      <progress id="position-progress" aria-label="当前练习进度"></progress>
+      <div id="parts"></div>
+      <p id="source-note" hidden></p>
+      <p id="review-status" hidden></p>
+      <section id="draft-area" hidden>
+        <label for="draft">演算与笔记</label>
+        <textarea id="draft" rows="5" placeholder="写下解题步骤或待复习的知识点"></textarea>
+      </section>
+      <div class="ratings" role="group" aria-label="自评">
+        <button type="button" data-rating="manual">待复习</button>
+        <button type="button" data-rating="wrong">答错</button>
+        <button type="button" data-rating="correct">答对</button>
+        <button type="button" data-rating="" hidden>清除手动标记</button>
+      </div>
+    </article>
+    <p id="empty" class="card" hidden></p>
+    <nav class="pager" aria-label="题目翻页">
+      <button id="previous" type="button">上一题</button>
+      <span id="feedback" role="status"></span>
+      <button id="next" type="button">下一题</button>
+    </nav>
+  </div>
   <noscript>请开启 JavaScript 以使用题库。</noscript>
 </main>
+<nav class="bottom" aria-label="大题导航">
+  <div class="shell">
+    <a href="#" id="open-catalog"><span aria-hidden="true">▦</span>章节</a>
+    <a href="#" id="resume-practice"><span aria-hidden="true">✎</span>练习</a>
+    <a href="#" id="open-review"><span aria-hidden="true">↺</span>复习</a>
+  </div>
+</nav>
 </body>
 </html>
