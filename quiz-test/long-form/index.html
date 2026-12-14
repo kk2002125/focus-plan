@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>大题 · 电子技术题库</title>
-<link rel="stylesheet" href="./study.css">
+<link rel="stylesheet" href="./study.css?v=review1">
 <script src="./bank.js" defer></script>
-<script src="./study.js" defer></script>
+<script src="./study.js?v=review1" defer></script>
 </head>
 <body>
 <header class="top"><div class="shell"><a href="../">← 电子技术题库</a><strong>大题</strong></div></header>
@@ -35,14 +35,16 @@
     <div class="question-head"><h2 id="question-title" tabindex="-1"></h2><span id="position"></span></div>
     <div id="parts"></div>
     <p id="source-note" hidden></p>
+    <p id="review-status" hidden></p>
     <section id="draft-area" hidden>
       <label for="draft">演算与笔记</label>
       <textarea id="draft" rows="5" placeholder="写下解题步骤或待复习的知识点"></textarea>
     </section>
     <div class="ratings" role="group" aria-label="自评">
-      <button type="button" data-rating="review">待复习</button>
-      <button type="button" data-rating="done">已掌握</button>
-      <button type="button" data-rating="" hidden>清除标记</button>
+      <button type="button" data-rating="manual">待复习</button>
+      <button type="button" data-rating="wrong">答错</button>
+      <button type="button" data-rating="correct">答对</button>
+      <button type="button" data-rating="" hidden>清除手动标记</button>
     </div>
   </article>
   <p id="empty" class="card" hidden></p>

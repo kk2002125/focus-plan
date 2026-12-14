@@ -59,7 +59,7 @@ button[aria-pressed="true"] { background: var(--selected); color: var(--accent);
 label { font-weight: 650; }
 #chapter { width: 100%; margin: 5px 0 12px; }
 .modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-#mode-description, #source-note, #storage-warning { color: var(--muted); font-size: .92rem; }
+#mode-description, #source-note, #review-status, #storage-warning { color: var(--muted); font-size: .92rem; }
 .queue, .ratings, .question-head, .pager { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .question-head, .pager { justify-content: space-between; }
 .question-head h2 { font-size: 1.2rem; margin: 0; }

@@ -9,10 +9,48 @@ const modes = document.querySelectorAll('[data-mode]');
 const ratings = document.querySelectorAll('[data-rating]');
 const descriptions = {
   browse: '按原题号顺序浏览，可直接跳题或标记待复习。',
-  review: '显示本章标记为待复习的题。',
+  review: '按第 1、3、7、15、30、60 天复习。答对进入下一节点，答错从第 1 天重来。',
   practice: '本章逐题演算，可随机出题。笔记自动保存，自评后可继续下一题。'
 };
 const storageKey = 'electronics-long-form-v1';
+const reviewDays = [1, 3, 7, 15, 30, 60];
+const dayMs = 86_400_000;
+const shanghaiOffset = 8 * 3_600_000;
+const dateLabel = new Intl.DateTimeFormat('zh-CN', {timeZone: 'Asia/Shanghai', month: 'numeric', day: 'numeric'});
+
+function studyDay(time = Date.now()) {
+  return Math.floor((time + shanghaiOffset) / dayMs);
+}
+
+function isDue(record) {
+  return !!record && (record.manual || (record.stage < reviewDays.length && record.due <= studyDay()));
+}
+
+function reviewDate(day) {
+  return dateLabel.format(day * dayMs - shanghaiOffset);
+}
+
+function updateReview(record, rating) {
+  const today = studyDay();
+  if (rating === 'manual') {
+    record.manual = true;
+    return '已加入本章待复习';
+  }
+  record.manual = false;
+  if (rating === 'wrong' || !Number.isInteger(record.stage)) {
+    record.start = today;
+    record.stage = 0;
+  } else if (record.stage < reviewDays.length) {
+    record.stage++;
+  }
+  if (record.stage === reviewDays.length) {
+    delete record.due;
+    return '已完成 60 天复习';
+  }
+  record.due = Math.max(today + 1, record.start + reviewDays[record.stage]);
+  const next = `下次复习 ${reviewDate(record.due)}（第 ${reviewDays[record.stage]} 天）`;
+  return rating === 'wrong' ? `已重回第 1 天 · ${next}` : next;
+}
 
 function loadState() {
   try {
@@ -33,6 +71,11 @@ function save() {
 }
 
 const state = loadState();
+for (const record of Object.values(state.records)) {
+  if (record.rating === 'review') record.manual = true;
+  if (record.rating === 'done') updateReview(record, 'correct');
+  delete record.rating;
+}
 let chapter = chapters.find(item => item.id === state.chapter) ?? chapters[0];
 let mode = Object.hasOwn(descriptions, state.mode) ? state.mode : 'browse';
 let queue = [];
@@ -40,18 +83,19 @@ let current = null;
 
 function updateSummary() {
   const questions = chapters.flatMap(item => item.questions);
-  const count = (items, rating) => items.filter(item => state.records[item.id]?.rating === rating).length;
+  const mastered = items => items.filter(item => state.records[item.id]?.stage === reviewDays.length).length;
+  const due = items => items.filter(item => isDue(state.records[item.id])).length;
   byId('summary').textContent = [
     `${questions.length} 道 · ${chapters.length} 章`,
-    `已掌握 ${count(questions, 'done')}`,
-    `待复习 ${count(questions, 'review')}`
+    `待复习 ${due(questions)}`,
+    `已完成复习 ${mastered(questions)}`
   ].join('　');
-  byId('chapter-progress').textContent = `本章已掌握 ${count(chapter.questions, 'done')} / ${chapter.questions.length} 道`;
+  byId('chapter-progress').textContent = `本章待复习 ${due(chapter.questions)} 道`;
 }
 
 function chapterQueue() {
   return mode === 'review'
-    ? chapter.questions.filter(item => state.records[item.id]?.rating === 'review')
+    ? chapter.questions.filter(item => isDue(state.records[item.id]))
     : [...chapter.questions];
 }
 
@@ -76,7 +120,7 @@ function showQuestion(id, focus = false) {
   byId('next').disabled = !current || index === queue.length - 1;
 
   if (!current) {
-    byId('empty').textContent = '本章没有待复习的大题。你可以在刷题或练习时标记待复习。';
+    byId('empty').textContent = '本章目前没有到期或手动标记的大题。';
     return;
   }
   questionSelect.value = current.id;
@@ -108,10 +152,20 @@ function showQuestion(id, focus = false) {
   const record = state.records[current.id];
   byId('draft-area').hidden = mode === 'browse';
   byId('draft').value = record?.draft ?? '';
+  const reviewStatus = byId('review-status');
+  reviewStatus.hidden = !record?.manual && !Number.isInteger(record?.stage);
+  if (record?.manual) reviewStatus.textContent = '已手动加入待复习';
+  else if (record?.stage === reviewDays.length) reviewStatus.textContent = '已完成 60 天复习';
+  else if (Number.isInteger(record?.due)) {
+    const date = isDue(record) ? '已到期' : reviewDate(record.due);
+    reviewStatus.textContent = `复习节点 第 ${reviewDays[record.stage]} 天 · ${date}`;
+  }
   for (const button of ratings) {
     const rating = button.dataset.rating;
-    button.setAttribute('aria-pressed', !!rating && record?.rating === rating);
-    button.hidden = !rating && !record?.rating;
+    button.hidden = rating === 'manual'
+      ? mode === 'review'
+      : rating ? mode === 'browse' : !record?.manual;
+    if (rating === 'manual') button.setAttribute('aria-pressed', !!record?.manual);
   }
   if (focus) byId('question-title').focus();
 }
@@ -160,8 +214,12 @@ for (const button of ratings) {
     const index = queue.indexOf(current);
     const id = current.id;
     const record = state.records[id] ??= {};
-    record.rating = button.dataset.rating;
-    feedback.textContent = record.rating ? `已标记第 ${current.number} 题${button.textContent}` : '已清除标记';
+    const rating = button.dataset.rating;
+    if (rating) feedback.textContent = updateReview(record, rating);
+    else {
+      record.manual = false;
+      feedback.textContent = '已清除手动标记';
+    }
     if (mode === 'review') queue = chapterQueue();
     showQuestion(queue.some(item => item.id === id) ? id : queue[Math.min(index, queue.length - 1)]?.id);
   });
